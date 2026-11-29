@@ -33,15 +33,11 @@ class CarConnectionManager(
     }
 
     fun connect() {
-
         if (car != null) {
             return
         }
-
         Log.d(TAG, "Connecting to CarService")
-
         try {
-
             car = Car.createCar(
                 appContext,
                 mainHandler,
@@ -54,15 +50,11 @@ class CarConnectionManager(
                     ) {
 
                         if (ready) {
-
                             Log.d(TAG, "CarService connected")
-
                             handleConnected(carInstance)
 
                         } else {
-
                             Log.e(TAG, "CarService disconnected")
-
                             handleDisconnected()
                         }
                     }
@@ -70,88 +62,59 @@ class CarConnectionManager(
             )
 
         } catch (exception: Exception) {
-
             Log.e(
                 TAG,
                 "Unable to connect to CarService",
                 exception
             )
-
             propertyManager = null
-
             connectionListener?.invoke(null)
         }
     }
 
     private fun handleConnected(carInstance: Car) {
-
         try {
-
             val manager =
                 carInstance.getCarManager(
                     Car.PROPERTY_SERVICE
                 ) as? CarPropertyManager
 
             if (manager == null) {
-
                 Log.e(TAG, "CarPropertyManager unavailable")
-
                 propertyManager = null
-
                 connectionListener?.invoke(null)
-
                 return
             }
-
             propertyManager = manager
-
             Log.d(TAG, "CarPropertyManager initialized")
-
             connectionListener?.invoke(manager)
 
         } catch (exception: Exception) {
-
             Log.e(
                 TAG,
                 "Manager initialization failed",
                 exception
             )
-
             propertyManager = null
-
             connectionListener?.invoke(null)
         }
     }
 
     private fun handleDisconnected() {
-
         Log.e(TAG, "Invalidating old CarPropertyManager")
-
         propertyManager = null
-
         connectionListener?.invoke(null)
-
-        // Car's lifecycle connection mechanism handles
-        // service reconnection and reports readiness again.
-        // Do not create another Car instance for every
-        // disconnection callback.
     }
 
     fun getPropertyManager(): CarPropertyManager? {
-
         return propertyManager
     }
 
     fun disconnect() {
-
         Log.d(TAG, "Disconnecting Car API")
-
         propertyManager = null
-
         connectionListener?.invoke(null)
-
         car?.disconnect()
-
         car = null
     }
 }
